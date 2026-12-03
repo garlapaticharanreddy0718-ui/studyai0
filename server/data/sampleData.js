@@ -6,7 +6,7 @@ const student={
     enrolledSubjects:["Javascript","react","Nodejs"],
     createdAt:new Date()
 }
-// created the tasks with three objects
+// created the tasks array with three objects
 const tasks=[
     {
         id:1,
