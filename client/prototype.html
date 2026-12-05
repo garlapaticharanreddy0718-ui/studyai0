@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyAI Task Manager</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f4f4f4;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px;
+        }
+
+        button {
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        .task {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: white;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: gray;
+        }
+
+        #error {
+            color: red;
+        }
+
+        #loading {
+            color: blue;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>StudyAI Task Manager</h1>
+
+    <form id="taskForm">
+        <input
+            type="text"
+            id="taskInput"
+            placeholder="Enter a task"
+            required
+        >
+        <button type="submit">Add Task</button>
+    </form>
+
+    <p id="loading" hidden>Loading tasks...</p>
+    <p id="error"></p>
+
+    <div id="taskList"></div>
+
+    <script>
+        let tasks = [
+            { id: 1, title: "Learn JavaScript", completed: false },
+            { id: 2, title: "Practice React", completed: false },
+            { id: 3, title: "Complete Day 5", completed: true }
+        ];
+
+        const taskList = document.getElementById("taskList");
+        const taskForm = document.getElementById("taskForm");
+        const taskInput = document.getElementById("taskInput");
+        const loading = document.getElementById("loading");
+        const error = document.getElementById("error");
+
+        // Display tasks
+        function renderTasks() {
+            taskList.innerHTML = "";
+
+            tasks.forEach(task => {
+                const div = document.createElement("div");
+                div.className = "task";
+
+                div.innerHTML = `
+                    <span class="${task.completed ? "completed" : ""}">
+                        ${task.title}
+                    </span>
+
+                    <div>
+                        <button data-action="toggle" data-id="${task.id}">
+                            ${task.completed ? "Undo" : "Complete"}
+                        </button>
+
+                        <button data-action="delete" data-id="${task.id}">
+                            Delete
+                        </button>
+                    </div>
+                `;
+
+                taskList.appendChild(div);
+            });
+        }
+
+        // Simulate loading tasks
+        async function loadTasks() {
+            try {
+                loading.hidden = false;
+                error.textContent = "";
+
+                await new Promise(resolve => setTimeout(resolve, 500));
+
+                renderTasks();
+
+            } catch (err) {
+                error.textContent = err.message;
+            } finally {
+                loading.hidden = true;
+            }
+        }
+
+        // Add a task
+        taskForm.addEventListener("submit", function(event) {
+            event.preventDefault();
+
+            try {
+                const title = taskInput.value.trim();
+
+                if (!title) {
+                    throw new Error("Please enter a task");
+                }
+
+                const newTask = {
+                    id: Date.now(),
+                    title: title,
+                    completed: false
+                };
+
+                tasks.push(newTask);
+                taskInput.value = "";
+
+                renderTasks();
+
+            } catch (err) {
+                error.textContent = err.message;
+            }
+        });
+
+        // Event delegation for task actions
+        taskList.addEventListener("click", function(event) {
+            const button = event.target.closest("button[data-action]");
+
+            if (!button) return;
+
+            const id = Number(button.dataset.id);
+            const action = button.dataset.action;
+
+            try {
+                if (action === "toggle") {
+                    tasks = tasks.map(task =>
+                        task.id === id
+                            ? { ...task, completed: !task.completed }
+                            : task
+                    );
+                }
+
+                if (action === "delete") {
+                    tasks = tasks.filter(task => task.id !== id);
+                }
+
+                error.textContent = "";
+                renderTasks();
+
+            } catch (err) {
+                error.textContent = err.message;
+            }
+        });
+
+        loadTasks();
+    </script>
+
+</body>
+</html>
