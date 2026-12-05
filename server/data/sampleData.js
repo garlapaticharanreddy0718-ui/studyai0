@@ -6,7 +6,7 @@ const student={
     enrolledSubjects:["Javascript","react","Nodejs"],
     createdAt:new Date()
 }
-// created the tasks array with three objects
+// created the tasks with three objects
 const tasks=[
     {
         id:1,
@@ -33,6 +33,12 @@ const tasks=[
         dueDate:"2026-12-05"
     }
 ];
+// Freeze student object
+Object.freeze(student);
+
+// Freeze each task and the tasks array
+tasks.forEach(task => Object.freeze(task));
+Object.freeze(tasks);
 //used filter to filter the tasks which matches the status in the function
 function getTasksByStatus(tasks,status){
     return tasks.filter(task=>task.status===status);
@@ -53,3 +59,4 @@ function getOverdueTasks(tasks){
 console.log(getTasksByStatus(tasks, "pending"));
 console.log(getStudentSummary(student, tasks));
 console.log(getOverdueTasks(tasks));
+module.exports = {student,tasks,getTasksByStatus,getStudentSummary,getOverdueTasks};
