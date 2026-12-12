@@ -1,5 +1,5 @@
 
-function TaskCard({ task }) {
+function TaskCard({ task, onEdit }) {
   return (
     <div className="task-card">
       <h3>{task.title}</h3>
@@ -10,6 +10,15 @@ function TaskCard({ task }) {
       </span>
 
       <p>Status: {task.status}</p>
+      <button onClick={() => {
+        console.log("Edit button clicked", task);
+        onEdit(task);
+        }}>
+        Edit
+        </button>
+      {/* <button onClick={() => onEdit(task)}>
+        Edit
+      </button> */}
     </div>
   );
 }

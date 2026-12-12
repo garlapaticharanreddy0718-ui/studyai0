@@ -1,9 +1,12 @@
 #root {
   width: 100%;
-  max-width: none;
   min-height: 100vh;
   margin: 0;
-  padding: 32px;
+  padding: 28px 36px;
+  box-sizing: border-box;
+}
+
+* {
   box-sizing: border-box;
 }
 
@@ -14,6 +17,7 @@ body {
   color: #0F172A;
 }
 
+/* Header */
 header {
   display: flex;
   justify-content: space-between;
@@ -22,7 +26,7 @@ header {
   padding: 22px 28px;
   border: 1px solid #E2E8F0;
   border-radius: 12px;
-  margin-bottom: 30px;
+  margin-bottom: 28px;
 }
 
 header h1 {
@@ -31,15 +35,22 @@ header h1 {
 
 nav {
   display: flex;
-  gap: 24px;
+  gap: 26px;
 }
 
 nav a {
   text-decoration: none;
   color: #475569;
+  transition: color 0.2s ease;
 }
 
+nav a:hover {
+  color: #4F46E5;
+}
+
+/* Main section */
 main {
+  width: 100%;
   background: #FFFFFF;
   padding: 30px;
   border: 1px solid #E2E8F0;
@@ -48,55 +59,123 @@ main {
 
 h2 {
   color: #0F172A;
+  margin: 0 0 24px;
 }
 
+/* Forms */
 form {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 25px;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 28px;
 }
 
-input, select {
+input,
+select {
   background: #F8FAFC;
   color: #0F172A;
-  padding: 12px;
+  padding: 13px 14px;
   border: 1px solid #CBD5E1;
-  border-radius: 7px;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
 }
 
-input {
-  flex: 1;
-  min-width: 150px;
+input:focus,
+select:focus {
+  border-color: #6366F1;
+  box-shadow: 0 0 0 3px #6366F120;
 }
 
+form input {
+  flex: 1 1 200px;
+  min-width: 0;
+}
 button {
   background: #4F46E5;
   color: white;
   padding: 12px 20px;
   border: none;
-  border-radius: 7px;
+  border-radius: 8px;
   cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
+button:hover {
+  background: #4338CA;
+  transform: translateY(-1px);
+}
+
+main > input {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin: 0 0 18px;
+}
+.filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.filter-tabs button {
+  padding: 11px 20px;
+  border-radius: 8px;
+}
+
+.filter-tabs button.active {
+  background: #312E81;
+}
+
+/* Task list */
 .task-list {
   display: grid;
-  gap: 15px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+  align-items: start;
 }
 
+/* Task cards */
 .task-card {
   background: #FFFFFF;
-  padding: 18px;
+  padding: 22px;
   border: 1px solid #E2E8F0;
-  border-radius: 9px;
+  border-left: 4px solid #6366F1;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+.task-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+}
+
+/* Task title */
+.task-card h3 {
+  margin: 0 0 12px;
+  font-size: 19px;
+  color: #1E293B;
+}
+
+/* Task details */
+.task-card p {
+  margin: 10px 0;
+  color: #64748B;
+  font-size: 14px;
+}
+
+/* Priority badges */
 .priority {
   display: inline-block;
-  padding: 5px 10px;
-  border-radius: 5px;
+  margin: 5px 0;
+  padding: 6px 12px;
+  border-radius: 20px;
   font-size: 12px;
-  font-weight: bold;
+  font-weight: 600;
 }
 
 .priority.high {
@@ -112,4 +191,52 @@ button {
 .priority.low {
   background: #DCFCE7;
   color: #166534;
+}
+
+/* Task card buttons */
+.task-card button {
+  margin-top: 10px;
+  padding: 9px 20px;
+  border-radius: 8px;
+}
+
+/* Validation messages */
+.error {
+  color: #DC2626;
+  font-size: 13px;
+  margin: 0;
+  width: 100%;
+}
+
+/* Smaller screens */
+@media (max-width: 700px) {
+  #root {
+    padding: 16px;
+  }
+
+  main {
+    padding: 20px;
+  }
+
+  header {
+    padding: 18px;
+  }
+
+  form {
+    flex-direction: column;
+  }
+
+  form input,
+  form select,
+  form button {
+    width: 100%;
+  }
+
+  .filter-tabs {
+    gap: 8px;
+  }
+
+  .task-list {
+    grid-template-columns: 1fr;
+  }
 }

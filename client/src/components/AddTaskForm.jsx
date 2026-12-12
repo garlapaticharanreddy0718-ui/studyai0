@@ -6,17 +6,42 @@ function AddTaskForm({ onAddTask }) {
   const [subject, setSubject] = useState("");
   const [priority, setPriority] = useState("medium");
 
+  const [errors, setErrors] = useState({
+    title: "",
+    subject: "",
+  });
+
   function handleSubmit(e) {
     e.preventDefault();
 
-    if (!title.trim() || !subject.trim()) {
+    const newErrors = {
+      title: "",
+      subject: "",
+    };
+
+    // Validate title
+    if (!title.trim()) {
+      newErrors.title = "Task title is required";
+    } else if (title.trim().length > 30) {
+      newErrors.title = "Title must not exceed 30 characters";
+    }
+
+    // Validate subject
+    if (!subject.trim()) {
+      newErrors.subject = "Subject is required";
+    }
+
+    setErrors(newErrors);
+
+    // Stop if validation fails
+    if (newErrors.title || newErrors.subject) {
       return;
     }
 
     const newTask = {
       id: Date.now(),
-      title,
-      subject,
+      title: title.trim(),
+      subject: subject.trim(),
       priority,
       status: "Pending",
     };
@@ -26,6 +51,7 @@ function AddTaskForm({ onAddTask }) {
     setTitle("");
     setSubject("");
     setPriority("medium");
+    setErrors({ title: "", subject: "" });
   }
 
   return (
@@ -36,6 +62,7 @@ function AddTaskForm({ onAddTask }) {
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
+      {errors.title && <p className="error">{errors.title}</p>}
 
       <input
         type="text"
@@ -43,6 +70,7 @@ function AddTaskForm({ onAddTask }) {
         value={subject}
         onChange={(e) => setSubject(e.target.value)}
       />
+      {errors.subject && <p className="error">{errors.subject}</p>}
 
       <select
         value={priority}
