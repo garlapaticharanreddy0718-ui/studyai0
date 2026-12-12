@@ -29,6 +29,7 @@ export function TaskProvider({ children }) {
     <TaskContext.Provider
       value={{
         tasks,
+        setTasks,
         addTask,
         updateTask,
         deleteTask,

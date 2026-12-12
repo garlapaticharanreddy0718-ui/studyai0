@@ -1,23 +1,41 @@
-import { useContext, useState } from "react";
+
+import { useContext, useState, useEffect } from "react";
 import Header from "../components/Header";
 import AddTaskForm from "../components/AddTaskForm";
 import EditTaskForm from "../components/EditTaskForm";
 import TaskList from "../components/TaskList";
 import SearchBar from "../components/SearchBar";
 import FilterTabs from "../components/FilterTabs";
+
+import LoadingSpinner from "../components/LoadingSpinner";
+import ErrorMessage from "../components/ErrorMessage";
+import EmptyState from "../components/EmptyState";
+import StatsBar from "../components/StatsBar";
+
 import { TaskContext } from "../context/TaskContext";
+import { getTasks } from "../services/taskService";
+import useFetch from "../hooks/useFetch";
 
 function Dashboard() {
   const {
     tasks,
+    setTasks,
     addTask,
     updateTask,
     filterStatus,
     setFilterStatus,
   } = useContext(TaskContext);
 
+  const { data, loading, error } = useFetch(getTasks);
+
   const [editingTask, setEditingTask] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    if (data) {
+      setTasks(data);
+    }
+  }, [data, setTasks]);
 
   function handleUpdateTask(updatedTask) {
     updateTask(updatedTask);
@@ -42,27 +60,41 @@ function Dashboard() {
       <main>
         <h2>My Tasks</h2>
 
-        <AddTaskForm onAddTask={addTask} />
+        {loading && <LoadingSpinner />}
 
-        <SearchBar onSearch={setSearchQuery} />
+        {error && <ErrorMessage message={error} />}
 
-        <FilterTabs
-          activeFilter={filterStatus}
-          onFilterChange={setFilterStatus}
-        />
+        {!loading && !error && (
+          <>
+            <StatsBar tasks={tasks} />
 
-        {editingTask && (
-          <EditTaskForm
-            task={editingTask}
-            onUpdateTask={handleUpdateTask}
-            onCancel={() => setEditingTask(null)}
-          />
+            <AddTaskForm onAddTask={addTask} />
+
+            <SearchBar onSearch={setSearchQuery} />
+
+            <FilterTabs
+              activeFilter={filterStatus}
+              onFilterChange={setFilterStatus}
+            />
+
+            {editingTask && (
+              <EditTaskForm
+                task={editingTask}
+                onUpdateTask={handleUpdateTask}
+                onCancel={() => setEditingTask(null)}
+              />
+            )}
+
+            {filteredTasks.length === 0 ? (
+              <EmptyState />
+            ) : (
+              <TaskList
+                tasks={filteredTasks}
+                onEdit={setEditingTask}
+              />
+            )}
+          </>
         )}
-
-        <TaskList
-          tasks={filteredTasks}
-          onEdit={setEditingTask}
-        />
       </main>
     </div>
   );

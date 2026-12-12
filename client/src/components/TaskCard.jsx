@@ -1,4 +1,5 @@
-
+import { memo } from "react";
+import { Link } from "react-router-dom";
 function TaskCard({ task, onEdit }) {
   return (
     <div className="task-card">
@@ -10,17 +11,11 @@ function TaskCard({ task, onEdit }) {
       </span>
 
       <p>Status: {task.status}</p>
-      <button onClick={() => {
-        console.log("Edit button clicked", task);
-        onEdit(task);
-        }}>
-        Edit
-        </button>
-      {/* <button onClick={() => onEdit(task)}>
-        Edit
-      </button> */}
+      <div className="task-actions">
+        <Link to={`/tasks/${task.id}`}>View Details</Link>
+        <button onClick={() => onEdit(task)}>Edit</button>
+      </div>
     </div>
   );
 }
-
-export default TaskCard;
+export default memo(TaskCard);
