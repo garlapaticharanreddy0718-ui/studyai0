@@ -240,3 +240,107 @@ main > input {
     grid-template-columns: 1fr;
   }
 }
+
+/* Login and Register pages */
+
+.auth-container {
+  width: 90%;
+  max-width: 420px;
+  margin: 40px auto;
+  padding: 32px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 5px 20px rgba(15, 23, 42, 0.07);
+}
+
+.auth-container h1 {
+  text-align: center;
+  color: #312e81;
+  font-size: 27px;
+  margin: 0 0 10px;
+}
+
+.auth-container p {
+  text-align: center;
+  color: #64748b;
+  margin: 10px 0;
+}
+
+.auth-container form {
+  display: flex;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 10px;
+  margin: 25px 0 15px;
+}
+
+.auth-container form > label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.auth-container form input:not([type="checkbox"]) {
+  flex: none;
+  width: 100%;
+  height: 44px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+.auth-container form input:focus {
+  border-color: #6366f1;
+  outline: none;
+  box-shadow: 0 0 0 3px #6366f120;
+}
+
+.auth-container form label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: normal;
+}
+
+.auth-container form input[type="checkbox"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.auth-container form button {
+  width: 100%;
+  height: 44px;
+  margin-top: 8px;
+  background: #4f46e5;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.auth-container form button:hover {
+  background: #4338ca;
+}
+
+.auth-container a {
+  color: #4f46e5;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.auth-container a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .auth-container {
+    margin: 25px auto;
+    padding: 24px 20px;
+  }
+}
