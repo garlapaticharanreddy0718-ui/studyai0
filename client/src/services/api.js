@@ -19,5 +19,4 @@ const apiClient = async (endpoint, options = {}) => {
         throw error;
     }
 };
-
 export default apiClient;
