@@ -2,6 +2,8 @@ const express = require("express");
 const router = express.Router();
 const taskController = require("../controllers/taskController");
 const validateTask = require("../middleware/validateTask");
+const { protect } = require("../middleware/auth");
+router.use(protect);
 router.get("/", taskController.getAllTasks);
 router.get("/:id", taskController.getTaskById);
 router.post("/", validateTask, taskController.createTask);
