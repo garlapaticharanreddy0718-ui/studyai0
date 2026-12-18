@@ -1,78 +1,59 @@
-const bcrypt = require("bcryptjs");
+const User = require("../models/User");
 const jwt = require("jsonwebtoken");
-let users = [];
-let nextId = 1;
-function generateToken(userId) {
-  return jwt.sign({ id: userId }, process.env.JWT_SECRET, { expiresIn: "7d" });
+function generateToken(user) {
+  return jwt.sign({ id: user._id.toString(), email: user.email, role: user.role }, process.env.JWT_SECRET, { expiresIn: "7d" });
 }
-exports.register = async (req, res, next) => {
+async function register(req, res) {
   try {
     const { name, email, password } = req.body;
     if (!name || !email || !password) {
-      return res.status(400).json({ success: false, message: "All fields required" });
+      return res.status(400).json({ success: false, message: "Please provide name, email, and password" });
     }
     if (password.length < 6) {
       return res.status(400).json({ success: false, message: "Password must be at least 6 characters" });
     }
-    const existingUser = users.find(user => user.email === email);
+    const existingUser = await User.findOne({ email: email.trim().toLowerCase() });
     if (existingUser) {
+      return res.status(409).json({ success: false, message: "User already exists" });
+    }
+    const user = await User.create({ name, email, password });
+    const token = generateToken(user);
+    return res.status(201).json({ success: true, message: "User registered successfully", user: { id: user._id, name: user.name, email: user.email, role: user.role }, token });
+  } catch (error) {
+    if (error.code === 11000) {
       return res.status(409).json({ success: false, message: "Email already registered" });
     }
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
-    const user = {
-      id: nextId++,
-      name,
-      email,
-      password: hashedPassword,
-      createdAt: new Date().toISOString()
-    };
-    users.push(user);
-    const token = generateToken(user.id);
-    res.status(201).json({
-      success: true,
-      data: {
-        user: { id: user.id, name: user.name, email: user.email },
-        token
-      }
-    });
-  } catch (error) {
-    next(error);
+    if (error.name === "ValidationError") {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+    return res.status(500).json({ success: false, message: "Registration failed", error: error.message });
   }
-};
-exports.login = async (req, res, next) => {
+}
+async function login(req, res) {
   try {
     const { email, password } = req.body;
     if (!email || !password) {
-      return res.status(400).json({ success: false, message: "Email and password required" });
+      return res.status(400).json({ success: false, message: "Please provide email and password" });
     }
-    const user = users.find(user => user.email === email);
-    if (!user) {
-      return res.status(401).json({ success: false, message: "Invalid credentials" });
+    const user = await User.findOne({ email: email.trim().toLowerCase() }).select("+password");
+    if (!user || !(await user.comparePassword(password))) {
+      return res.status(401).json({ success: false, message: "Invalid email or password" });
     }
-    const isMatch = await bcrypt.compare(password, user.password);
-    if (!isMatch) {
-      return res.status(401).json({ success: false, message: "Invalid credentials" });
-    }
-    const token = generateToken(user.id);
-    res.json({
-      success: true,
-      data: {
-        user: { id: user.id, name: user.name, email: user.email },
-        token
-      }
-    });
+    const token = generateToken(user);
+    return res.status(200).json({ success: true, message: "Login successful", user: { id: user._id, name: user.name, email: user.email, role: user.role }, token });
   } catch (error) {
-    next(error);
+    return res.status(500).json({ success: false, message: "Login failed", error: error.message });
   }
-};
-exports.getMe = (req, res) => {
-  const user = users.find(user => user.id === req.user.id);
-  if (!user) {
-    return res.status(404).json({ success: false, message: "User not found" });
+}
+async function getMe(req, res) {
+  try {
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+    return res.status(200).json({ success: true, user: { id: user._id, name: user.name, email: user.email, role: user.role } });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: "Failed to get user", error: error.message });
   }
-  res.json({
-    success: true,
-    data: { id: user.id, name: user.name, email: user.email }
-  });
-};
+}
+module.exports = { register, login, getMe };

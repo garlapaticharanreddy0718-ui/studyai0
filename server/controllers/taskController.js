@@ -1,94 +1,95 @@
-let tasks = [];
-let nextId = 1;
-exports.getAllTasks = (req, res) => {
-  const { status, priority, sort } = req.query;
-  let result = tasks.filter(task => task.userId === req.user.id);
-  if (status) {
-    result = result.filter(task => task.status === status);
-  }
-  if (priority) {
-    result = result.filter(task => task.priority === priority);
-  }
-  if (sort === "newest") {
-    result.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-  }
-  res.json({
-    success: true,
-    count: result.length,
-    data: result
-  });
-};
-exports.getTaskById = (req, res) => {
-  const task = tasks.find(task => task.id === parseInt(req.params.id) && task.userId === req.user.id);
-  if (!task) {
-    return res.status(404).json({
-      success: false,
-      message: "Task not found"
+const Task = require("../models/Task");
+async function getAllTasks(req, res) {
+  try {
+    const { status, priority, sort = "newest" } = req.query;
+    const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 10, 1), 100);
+    const filter = { user: req.user.id };
+    if (status) filter.status = status;
+    if (priority) filter.priority = priority;
+    let sortOption = { createdAt: -1 };
+    if (sort === "oldest") sortOption = { createdAt: 1 };
+    if (sort === "priority") sortOption = { priority: -1, createdAt: -1 };
+    const totalTasks = await Task.countDocuments(filter);
+    const tasks = await Task.find(filter).sort(sortOption).skip((page - 1) * limit).limit(limit);
+    return res.status(200).json({
+      success: true,
+      count: tasks.length,
+      pagination: {
+        totalTasks,
+        currentPage: page,
+        totalPages: Math.ceil(totalTasks / limit),
+        limit
+      },
+      tasks
     });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: "Failed to fetch tasks", error: error.message });
   }
-  res.json({
-    success: true,
-    data: task
-  });
-};
-exports.createTask = (req, res) => {
-  const { title, subject, priority, description } = req.body;
-  if (!title || !title.trim()) {
-    return res.status(400).json({
-      success: false,
-      message: "Title is required"
-    });
-  }
-  const newTask = {
-    id: nextId++,
-    userId: req.user.id,
-    title: title.trim(),
-    subject: subject || "General",
-    priority: priority || "medium",
-    description: description || "",
-    status: "pending",
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString()
-  };
-  tasks.push(newTask);
-  res.status(201).json({
-    success: true,
-    data: newTask
-  });
-};
-exports.updateTask = (req, res) => {
-  const taskIndex = tasks.findIndex(task => task.id === parseInt(req.params.id) && task.userId === req.user.id);
-  if (taskIndex === -1) {
-    return res.status(404).json({
-      success: false,
-      message: "Task not found"
-    });
-  }
-  const allowedFields = ["title", "subject", "priority", "description", "status"];
-  const updates = {};
-  for (const field of allowedFields) {
-    if (req.body[field] !== undefined) {
-      updates[field] = req.body[field];
+}
+async function getTaskById(req, res) {
+  try {
+    const task = await Task.findOne({ _id: req.params.id, user: req.user.id });
+    if (!task) {
+      return res.status(404).json({ success: false, message: "Task not found" });
     }
+    return res.status(200).json({ success: true, task });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: "Invalid task ID" });
   }
-  tasks[taskIndex] = {
-    ...tasks[taskIndex],
-    ...updates,
-    updatedAt: new Date().toISOString()
-  };
-  res.json({
-    success: true,
-    data: tasks[taskIndex]
-  });
-};
-exports.deleteTask = (req, res) => {
-  const taskIndex = tasks.findIndex(task => task.id === parseInt(req.params.id) && task.userId === req.user.id);
-  if (taskIndex === -1) {
-    return res.status(404).json({
-      success: false,
-      message: "Task not found"
+}
+async function createTask(req, res) {
+  try {
+    const { title, description, subject, status, priority, dueDate } = req.body;
+    const task = await Task.create({
+      title,
+      description,
+      subject,
+      status,
+      priority,
+      dueDate,
+      user: req.user.id
     });
+    return res.status(201).json({ success: true, message: "Task created successfully", task });
+  } catch (error) {
+    if (error.name === "ValidationError") {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+    return res.status(500).json({ success: false, message: "Failed to create task", error: error.message });
   }
-  tasks.splice(taskIndex, 1);
-  res.status(204).send();
-};
+}
+async function updateTask(req, res) {
+  try {
+    const allowedFields = ["title", "description", "subject", "status", "priority", "dueDate"];
+    const updates = {};
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) updates[field] = req.body[field];
+    }
+    const task = await Task.findOneAndUpdate(
+      { _id: req.params.id, user: req.user.id },
+      updates,
+      { new: true, runValidators: true }
+    );
+    if (!task) {
+      return res.status(404).json({ success: false, message: "Task not found" });
+    }
+    return res.status(200).json({ success: true, message: "Task updated successfully", task });
+  } catch (error) {
+    if (error.name === "ValidationError" || error.name === "CastError") {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+    return res.status(500).json({ success: false, message: "Failed to update task", error: error.message });
+  }
+}
+async function deleteTask(req, res) {
+  try {
+    const task = await Task.findOneAndDelete({ _id: req.params.id, user: req.user.id });
+    if (!task) {
+      return res.status(404).json({ success: false, message: "Task not found" });
+    }
+    return res.status(200).json({ success: true, message: "Task deleted successfully" });
+  } catch (error) {
+    return res.status(400).json({ success: false, message: "Invalid task ID" });
+  }
+}
+module.exports = { getAllTasks, getTaskById, createTask, updateTask, deleteTask };
